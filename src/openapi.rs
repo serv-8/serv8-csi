@@ -17,6 +17,7 @@ use utoipa::OpenApi;
     ),
     paths(
         crate::handlers::health,
+        crate::status::operational_status,
         crate::admin::render_page,
         crate::handlers::list_improvements,
         crate::handlers::create_improvement,
@@ -26,6 +27,7 @@ use utoipa::OpenApi;
         crate::handlers::run_scan,
     ),
     components(schemas(
+        crate::status::OperationalStatus,
         crate::handlers::ImprovementView,
         crate::handlers::CreateImprovementBody,
         crate::handlers::CompleteImprovementBody,
@@ -34,6 +36,7 @@ use utoipa::OpenApi;
     )),
     tags(
         (name = "health", description = "Liveness"),
+        (name = "status", description = "Operational lags"),
         (name = "improvements", description = "The improvement register"),
         (name = "findings", description = "Optimisation findings"),
     )
