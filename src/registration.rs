@@ -14,6 +14,19 @@ use sentin8::registration::{
     AdminScope, M2mGrant, PgRole, PolicySetDecl, Registration, SqlMigration,
 };
 
+/// The pages Sentin8:Dash renders for this service.
+///
+/// Declared rather than discovered: Dash builds its sidebar from this list,
+/// so a page that is not here is unreachable no matter what the renderer knows
+/// about. The icons are Material Icons code points.
+const ADMIN_PAGES: &[sentin8::registration::AdminUiPage] = &[sentin8::registration::AdminUiPage {
+    route: "improvements",
+    label: "Improvements",
+    ui_endpoint: "/v1/admin/ui/improvements",
+    data_endpoint: "/v1/health",
+    icon: "0xe8e5",
+}];
+
 const SQL_1_INIT: &str = include_str!("../sql/init.sql");
 
 const PG_ROLES: &[PgRole] = &[PgRole {
@@ -122,7 +135,12 @@ pub fn print(section: Option<String>) -> anyhow::Result<()> {
         error_codes: &[],
         consent_providers: &[],
         consent_flows: &[],
-        admin_ui: None,
+        admin_ui: Some(sentin8::registration::AdminUi {
+            label: "Serv8 CSI",
+            icon: "0xe8e5",
+            service_flag: "serv8_csi",
+            pages: ADMIN_PAGES,
+        }),
         sql_migrations: vec![SqlMigration {
             version: 1,
             name: "init",
