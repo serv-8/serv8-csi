@@ -155,5 +155,11 @@ CREATE POLICY audit_journal_dml ON csi.audit_journal
 GRANT USAGE ON SCHEMA csi TO serv8_csi_service;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     csi.improvement_entries, csi.optimisation_findings, csi.finding_evidence,
-    csi.outbox, csi.audit_journal
+    csi.outbox
+    TO serv8_csi_service;
+
+-- The audit journal is append-only to the service and updatable only for
+-- the relay watermark. No DELETE: an audit trail that can be deleted is
+-- not an audit trail, and the pusher is what marks a row delivered.
+GRANT SELECT, INSERT, UPDATE (pushed, pushed_at) ON csi.audit_journal
     TO serv8_csi_service;
