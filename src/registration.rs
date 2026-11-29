@@ -85,16 +85,68 @@ const POLICIES: &[PolicySetDecl] = &[PolicySetDecl {
     policies: r#"
 permit(
     principal,
-    action,
+    action == Action::"serv8:csi:improvement:read",
     resource
 ) when {
     principal.env_id != ""
-    && principal.scopes.contains("serv8:csi:admin")
+    && (principal.scopes.contains("serv8:csi:improvement:read")
+        || principal.scopes.contains("serv8:csi:admin"))
+};
+
+permit(
+    principal,
+    action == Action::"serv8:csi:improvement:write",
+    resource
+) when {
+    principal.scopes.contains("serv8:csi:improvement:write")
+    || principal.scopes.contains("serv8:csi:admin")
+};
+
+permit(
+    principal,
+    action == Action::"serv8:csi:finding:read",
+    resource
+) when {
+    principal.env_id != ""
+    && (principal.scopes.contains("serv8:csi:finding:read")
+        || principal.scopes.contains("serv8:csi:admin"))
+};
+
+permit(
+    principal,
+    action == Action::"serv8:csi:finding:promote",
+    resource
+) when {
+    principal.scopes.contains("serv8:csi:finding:promote")
+    || principal.scopes.contains("serv8:csi:admin")
+};
+
+permit(
+    principal,
+    action == Action::"serv8:csi:finding:draft",
+    resource
+) when {
+    principal.scopes.contains("serv8:csi:finding:draft")
+    || principal.scopes.contains("serv8:csi:admin")
+};
+
+permit(
+    principal,
+    action == Action::"serv8:csi:internal:scan",
+    resource
+) when {
+    principal.scopes.contains("serv8:csi:internal:scan")
 };
 "#,
     schema: Some(
         r#"entity User { scopes: Set<String>, env_id: String };
-entity Resource;"#,
+entity Resource;
+action "serv8:csi:finding:draft" appliesTo { principal: [User], resource: [Resource] };
+action "serv8:csi:finding:promote" appliesTo { principal: [User], resource: [Resource] };
+action "serv8:csi:finding:read" appliesTo { principal: [User], resource: [Resource] };
+action "serv8:csi:improvement:read" appliesTo { principal: [User], resource: [Resource] };
+action "serv8:csi:improvement:write" appliesTo { principal: [User], resource: [Resource] };
+action "serv8:csi:internal:scan" appliesTo { principal: [User], resource: [Resource] };"#,
     ),
     mode: "enforced",
     default_enabled: true,
